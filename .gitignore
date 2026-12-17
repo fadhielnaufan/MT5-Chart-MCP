@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.ex5
+*.log
+tmp_*.json
+last_candles.json
+.venv/
+venv/
+.env
+.DS_Store
+Thumbs.db
