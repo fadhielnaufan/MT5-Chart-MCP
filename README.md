@@ -2,57 +2,57 @@
 
 **AI Technical Analysis & Auto-Draw MCP Server for MetaTrader 5 Desktop.**
 
-Menghubungkan AI Assistant (Antigravity, Claude Desktop, Cursor, dll.) langsung ke **MetaTrader 5 Desktop** agar AI bisa:
-- Membaca data candle live (`OHLCV`) dari pair & timeframe apa saja (otomatis mendeteksi suffix broker seperti `XAUUSDm`, `XAUUSDc`, dll.).
-- Menggambar langsung ke chart MT5: **Support / Resistance (`HLINE`)**, **Supply / Demand / Order Block / FVG (`RECTANGLE`)**, dan **Trendline (`TREND`)**.
-- Menggambar serentak ke **semua tab chart** dengan simbol yang sama (misal `XAUUSD` H4 & M15 sekaligus).
-- Memakai palet warna kalem/muted + teks label kontras lembut agar nyaman di mata.
-- Menghapus semua gambar buatan AI (`AI_*`) tanpa mengganggu garis manual kamu.
-- Mengirim ringkasan level analisa ke **MT5 iOS / Android** lewat Push Notification.
-- **Tetap berjalan meskipun server broker menonaktifkan Auto Trading** (100% lokal, hanya membaca candle & menggambar objek chart).
+Connects AI assistants (Antigravity, Claude Desktop, Cursor, etc.) directly to **MetaTrader 5 Desktop** so the AI can:
+- Fetch live `OHLCV` candle data for any symbol and timeframe (automatically resolves broker suffixes like `XAUUSDm`, `XAUUSDc`, etc.).
+- Draw directly on MT5 charts: **Support / Resistance (`HLINE`)**, **Supply / Demand / Order Block / FVG (`RECTANGLE`)**, and **Trendlines (`TREND`)**.
+- Sync drawings across **all open chart tabs** of the same symbol (e.g., `XAUUSD` H4 and M15 simultaneously).
+- Render zones with a calm, muted color palette and soft high-contrast text labels.
+- Clear all AI-created drawings (`AI_*`) without touching your manual chart annotations.
+- Send concise trade-plan summaries to **MT5 iOS / Android** via native Push Notifications.
+- **Works even when the broker server disables Auto Trading** (100% local — reads candles and draws chart objects only, no trade execution).
 
 ---
 
-## Struktur Project
+## Project Structure
 
 ```text
-MT5ChartMCP/
-├── MT5ChartBridge.mq5   # Bridge EA untuk MT5 Desktop (polling 250ms via Common\Files)
-├── server.py            # Python MCP Server (kompatibel mcp 1.x & 2.x)
-├── requirements.txt     # Dependency Python
+MT5-Chart-MCP/
+├── MT5ChartBridge.mq5   # MT5 Desktop Bridge EA (250ms polling via Common\Files)
+├── server.py            # Python MCP Server (compatible with mcp 1.x & 2.x)
+├── requirements.txt     # Python dependencies
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Prasyarat
-- Windows dengan **MetaTrader 5 Desktop** ter-install.
+## Prerequisites
+- Windows with **MetaTrader 5 Desktop** installed.
 - **Python 3.10+** (`python --version`).
 
 ---
 
-## Cara Instalasi & Penggunaan
+## Installation & Setup
 
-### 1. Install Dependency Python
-Buka PowerShell / Terminal di folder project ini, lalu jalankan:
+### 1. Install Python Dependencies
+Run in the project directory:
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 2. Pasang `MT5ChartBridge.mq5` di MT5 Desktop
-1. Buka **MetaTrader 5 Desktop**.
-2. Klik **File -> Open Data Folder** -> masuk ke `MQL5 -> Experts`.
-3. Copy file `MT5ChartBridge.mq5` ke dalam folder `MQL5\Experts\`.
-4. Tekan **`F4`** untuk membuka **MetaEditor** -> buka `MT5ChartBridge.mq5` -> tekan **`F7` (Compile)** hingga `0 errors`.
-5. Kembali ke MT5 Desktop -> drag **`MT5ChartBridge`** dari Navigator ke **1 chart** mana saja (cukup 1 chart, otomatis bisa membaca & menggambar ke semua chart pair lain).
-6. Pastikan di tab **Experts** muncul pesan:
+### 2. Install `MT5ChartBridge.mq5` in MT5 Desktop
+1. Open **MetaTrader 5 Desktop**.
+2. Go to **File -> Open Data Folder** -> navigate to `MQL5 -> Experts`.
+3. Copy `MT5ChartBridge.mq5` into `MQL5\Experts\`.
+4. Press **`F4`** to open **MetaEditor** -> open `MT5ChartBridge.mq5` -> press **`F7` (Compile)** and ensure `0 errors`.
+5. Back in MT5 Desktop, drag **`MT5ChartBridge`** from the Navigator onto **any single chart** (one instance is enough to read candles and draw on all open symbol charts).
+6. Verify the **Experts** tab logs:
    ```text
    [MT5ChartBridge] Siap! Mendengarkan perintah AI di Common\Files\MT5ChartMCP_cmd.txt
    ```
 
-### 3. Daftarkan MCP Server di AI Client (Antigravity / Claude Desktop / Cursor)
-Tambahkan konfigurasi berikut ke file `mcp_config.json` (sesuaikan path folder `server.py` jika dipindahkan):
+### 3. Register the MCP Server in Your AI Client
+Add the following entry to your MCP configuration (`mcp_config.json`), adjusting the path to `server.py` as needed:
 
 ```json
 {
@@ -60,41 +60,41 @@ Tambahkan konfigurasi berikut ke file `mcp_config.json` (sesuaikan path folder `
     "mt5-chart": {
       "command": "python",
       "args": [
-        "c:/Users/nosine/Documents/ipafile/MT5ChartMCP/server.py"
+        "C:/path/to/MT5-Chart-MCP/server.py"
       ]
     }
   }
 }
 ```
-*(Opsional: jika ingin mengubah lokasi folder `Common\Files` MT5 secara manual, tambahkan `"env": { "MT5_COMMON_FILES_DIR": "C:/path/to/Common/Files" }`.)*
+*(Optional: set `"env": { "MT5_COMMON_FILES_DIR": "C:/custom/path/to/Common/Files" }` if your MT5 Common Files folder is in a non-standard location.)*
 
-Reload / restart MCP server di AI client kamu.
+Reload or restart your AI client to activate the `mt5-chart` MCP tools.
 
 ---
 
-## Daftar MCP Tools
+## Available MCP Tools
 
-| Tool | Fungsi |
+| Tool | Description |
 | :--- | :--- |
-| `mt5_account_info` | Cek koneksi bridge & info akun (server, currency, balance, equity) |
-| `mt5_get_candles` | Tarik data candle live (`symbol`, `timeframe`: `M1`–`MN1`, `count`: `10`–`500`) |
-| `mt5_draw_hline` | Gambar garis horizontal Support / Resistance / Liquidity / CHoCH |
-| `mt5_draw_zone` | Gambar kotak zona Supply / Demand / Order Block / FVG (`end_time=0` otomatis memanjang ke kanan) |
-| `mt5_draw_trendline` | Gambar trendline antar swing point |
-| `mt5_clear_drawings` | Hapus semua objek gambar buatan AI (`AI_*`) pada pair tertentu atau `"ALL"` |
-| `mt5_send_push` | Kirim ringkasan analisa lewat Push Notification ke MT5 iOS/Android |
+| `mt5_account_info` | Verify bridge connectivity and return account info (server, currency, balance, equity) |
+| `mt5_get_candles` | Fetch live OHLCV candles (`symbol`, `timeframe`: `M1`–`MN1`, `count`: `10`–`500`) |
+| `mt5_draw_hline` | Draw a horizontal line (Support, Resistance, Liquidity, CHoCH, Equilibrium) |
+| `mt5_draw_zone` | Draw a rectangle zone (Supply, Demand, Order Block, FVG; `end_time=0` extends forward) |
+| `mt5_draw_trendline` | Draw a trendline between two swing points |
+| `mt5_clear_drawings` | Remove all AI-created drawings (`AI_*`) for a specific symbol or `"ALL"` |
+| `mt5_send_push` | Send a Push Notification summary (max 255 chars) to MT5 iOS / Android |
 
 ---
 
-## Contoh Prompt
-- *"Analisa XAUUSD H4 dan M15 pakai metode Supply & Demand + SMC, lalu gambarkan zona penting di chart."*
-- *"Update analisa XAUUSD, hapus zona yang sudah tidak dipakai dan carikan setup baru."*
-- *"Analisa EURUSD H1, gambarin trendline & area FVG, pakai warna yang kalem."*
-- *"Kirim ringkasan level entry & SL/TP XAUUSD ini ke HP aku lewat Push Notif MT5."*
-- *"Hapus semua gambar AI di XAUUSD."*
+## Example Prompts
+- *"Analyze XAUUSD H4 and M15 using Supply & Demand + SMC, and draw the key zones on my chart."*
+- *"Re-analyze XAUUSD, remove invalidated zones, and find fresh setups."*
+- *"Analyze EURUSD H1, draw the trendline and unmitigated FVGs using muted colors."*
+- *"Send the key entry, SL, and TP levels for XAUUSD to my phone via MT5 Push Notification."*
+- *"Clear all AI drawings on XAUUSD."*
 
 ---
 
 ## Troubleshooting
-- **Timeout menunggu respons dari `MT5ChartBridge.mq5`**: Pastikan MT5 Desktop sedang terbuka dan EA `MT5ChartBridge` terpasang di minimal 1 chart (cek tab *Experts*).
-- **Push Notification tidak masuk ke HP**: Pastikan **MetaQuotes ID** dari MT5 iOS/Android sudah dimasukkan di `MT5 Desktop -> Tools -> Options -> Notifications`.
+- **Timeout waiting for `MT5ChartBridge.mq5`**: Make sure MT5 Desktop is running and `MT5ChartBridge` is attached to at least one chart (check the *Experts* tab).
+- **Push Notifications not arriving on mobile**: Ensure your **MetaQuotes ID** from MT5 iOS/Android is configured under `MT5 Desktop -> Tools -> Options -> Notifications` and **Enable Push Notifications** is checked.
